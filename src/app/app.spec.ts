@@ -1,22 +1,24 @@
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { providePrimeNG } from 'primeng/config';
+
 import { App } from './app';
+import { routes } from './app.routes';
 
 describe('App', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [App],
-      providers: [provideRouter([]), providePrimeNG()],
+      providers: [provideRouter(routes), providePrimeNG()],
     }).compileComponents();
   });
 
-  it('renders the heading, a PrimeNG button and a PrimeNG table', async () => {
+  it('renders the app shell and no leftover PrimeNG smoke test', async () => {
     const fixture = TestBed.createComponent(App);
     await fixture.whenStable();
     const root = fixture.nativeElement as HTMLElement;
-    expect(root.querySelector('h1')?.textContent).toContain('PlantOps');
-    expect(root.querySelector('p-button button')).not.toBeNull();
-    expect(root.querySelectorAll('p-table tbody tr').length).toBe(2);
+    expect(root.querySelector('app-shell')).not.toBeNull();
+    expect(root.querySelector('p-table')).toBeNull();
+    expect(root.querySelector('p-button')).toBeNull();
   });
 });
