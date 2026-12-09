@@ -12,12 +12,12 @@ Desktop-first, fully usable at 390px width (sidebar collapses to a menu button; 
 | Token | Approx. value |
 |---|---|
 | `--color-nav-bg` | `#13233a` |
-| `--color-primary` | `#0f8b7e` |
+| `--color-primary` | `#0d7a6f` (was `#0f8b7e`, which gives only 4.19:1 with white text) |
 | `--color-bg` | `#f4f6fa` |
 | `--color-surface` | `#ffffff` |
 | `--color-border` | `#e3e8ef` |
 | `--color-text` | `#14243a` |
-| `--color-text-muted` | `#6b7a90` |
+| `--color-text-muted` | `#5b6b80` (was `#6b7a90`, which gives only 4.03:1 on `--color-bg`) |
 Status colours (always pair with a text label, never colour alone):
 Active = green, NRND = amber, End of Life = red, Discontinued = grey. Asset health: Operational green, Needs attention amber, Critical red.
 Priority badges: High red, Medium amber, Low grey. Compatibility: High green, Review amber, Low grey.

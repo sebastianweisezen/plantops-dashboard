@@ -40,6 +40,20 @@ business rules are pure functions in `core/domain/` with unit tests. No external
 **Decision:** `lifecycleStatus` is stored per component; only `lastVerifiedAt` is stored for verification. No verification history is simulated.
 **Consequences:** Mirrors how manufacturer-provided lifecycle data behaves; avoids misleading derived claims.
 
+## ADR-008 - App shell: CSS drawer, teal preset, title strategy (2026-12-09)
+**Context:** Phase 1b part 1 needs a responsive shell, a teal theme and per-route document titles.
+**Decision:**
+- Below 900 px the sidebar is an off-canvas menu implemented with plain CSS and a signal (no `p-drawer`). It closes on Escape, backdrop
+  click and navigation; focus moves into the menu on open and back to the menu button on Escape; closed menu links are not focusable.
+- PrimeNG uses `definePreset(Aura, …)` with a teal primary scale. The primary token was darkened from `#0f8b7e` (4.19:1 with white) to
+  `#0d7a6f` (5.21:1), and muted text from `#6b7a90` to `#5b6b80` (5.03:1 on the page background). Design tokens live in `src/styles/_tokens.scss`.
+- Document titles use route `title` plus a small `TitleStrategy` that renders "<page> · PlantOps".
+- Route parameters are bound to signal `input()`s with `withComponentInputBinding()`.
+**Consequences:** No extra dependency and a small bundle. While the menu is open, `<main>` is `inert` (the topbar button stays operable so the
+menu can be closed), the menu closes when the viewport becomes wide (`matchMedia`), and Escape, backdrop and focus return are covered.
+Focus is not trapped inside the menu itself; the document's browser chrome stays reachable. If a stricter modal behaviour is needed later, switch to `p-drawer`.
+A contrast test (`src/styles/tokens.spec.ts`) reads `_tokens.scss` so that token changes cannot silently drop below WCAG AA.
+
 ## ADR-007 - Lite scope (2026-12-08)
 **Context:** The person has only a few days, working in parallel with other tasks. A finished small project is worth more than a large unfinished one.
 **Decision:** Dashboard, Components list, Component detail (with a validated note form), CI and a live demo. No Assets/Maintenance pages, no Docker (optional last step), no GitLab/Capacitor.

@@ -1,0 +1,67 @@
+<a class="skip-link" href="#main-content" (click)="focusMain($event)">Skip to main content</a>
+
+<div class="shell" [class.shell--menu-open]="menuOpen()">
+  <div id="sidebar" class="sidebar" #sidebar>
+    <div class="brand">
+      <svg viewBox="0 0 32 32" aria-hidden="true" focusable="false">
+        <rect width="32" height="32" rx="8" fill="var(--color-primary)" />
+        <text x="16" y="23" text-anchor="middle" font-size="20" font-weight="700" fill="#fff">
+          P
+        </text>
+      </svg>
+      <span>PlantOps</span>
+    </div>
+
+    <nav aria-label="Main">
+      <ul class="nav-list">
+        @for (item of navItems; track item.path) {
+          <li>
+            <a
+              class="nav-link"
+              [routerLink]="item.path"
+              routerLinkActive="is-active"
+              ariaCurrentWhenActive="page"
+              (click)="closeMenu()"
+            >
+              <i [class]="item.icon" aria-hidden="true"></i>
+              <span>{{ item.label }}</span>
+            </a>
+          </li>
+        }
+      </ul>
+    </nav>
+  </div>
+
+  @if (menuOpen()) {
+    <button
+      type="button"
+      class="backdrop"
+      tabindex="-1"
+      aria-label="Close navigation menu"
+      (click)="closeMenu()"
+    ></button>
+  }
+
+  <div class="content">
+    <header class="topbar">
+      <button
+        type="button"
+        class="menu-button"
+        #menuButton
+        aria-controls="sidebar"
+        [attr.aria-expanded]="menuOpen()"
+        (click)="toggleMenu()"
+      >
+        <i class="pi pi-bars" aria-hidden="true"></i>
+        <span class="visually-hidden">Navigation menu</span>
+      </button>
+      <span class="topbar-brand">PlantOps</span>
+      <span class="demo-tag">Demo data · fictional</span>
+    </header>
+
+    <!-- While the menu is open, the page behind it is inert (no keyboard or screen reader access). The topbar stays operable. -->
+    <main id="main-content" #main tabindex="-1" [attr.inert]="menuOpen() ? '' : null">
+      <router-outlet />
+    </main>
+  </div>
+</div>
