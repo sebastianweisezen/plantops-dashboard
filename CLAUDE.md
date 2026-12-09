@@ -17,6 +17,7 @@ and `docs/DECISIONS.md` (why) before planning any work.
 - Angular 21 (standalone components, signals, zoneless, new control flow `@if/@for`), TypeScript strict, SCSS.
 - PrimeNG 21 + `@primeuix/themes` + `primeicons`. PrimeNG 21 is the last MIT release line - do NOT upgrade to PrimeNG 22.
 - Node 24. Unit tests: use whatever runner the CLI configured (Vitest by default in Angular 21) - inspect, do not swap.
+- `@angular/cdk` 21 is also allowed: it is a required peer dependency of PrimeNG 21.
 - No other runtime dependency (no chart libraries, no CSS frameworks, no state libraries) without explaining why and getting approval.
 
 ## Working rules
