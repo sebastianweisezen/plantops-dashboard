@@ -15,6 +15,10 @@ dependency on `@angular/cdk` ^21, which is therefore the one additional runtime 
 line (`angular-eslint@21`). Installed: Angular 21.2.x, Vitest 4.1.x, TypeScript 5.9.x, Node 24, npm 11.
 The PrimeNG 22 licence terms described above were not re-verified.
 
+**Bundle budget (Phase 1a):** With PrimeNG and the Aura preset the initial bundle is about 993 kB raw (about 190 kB transferred),
+which exceeded the Angular template default of 500 kB warning / 1 MB error. The production budget for `initial` was raised to
+1.5 MB warning / 2 MB error so the limit still guards against accidental growth without failing on PrimeNG's normal size.
+
 ## ADR-002 - No backend; static JSON via HttpClient (2026-12-08)
 **Context:** Real frontends talk to HTTP APIs, but a backend would distract from the frontend focus.
 **Decision:** Serve fictional JSON from `public/mock-api/` and load it through `HttpClient` in a data service. Loading, error and retry states are therefore real.
