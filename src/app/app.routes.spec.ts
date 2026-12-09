@@ -23,7 +23,7 @@ describe('routes', () => {
     expect(TestBed.inject(Router).url).toBe('/dashboard');
   });
 
-  it('lazy-loads the dashboard and the component list', async () => {
+  it('renders the dashboard and the component list', async () => {
     await harness.navigateByUrl('/dashboard', DashboardPage);
     await harness.navigateByUrl('/components', ComponentsPage);
     expect(TestBed.inject(Router).url).toBe('/components');

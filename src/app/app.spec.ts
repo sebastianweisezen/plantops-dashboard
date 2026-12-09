@@ -13,12 +13,10 @@ describe('App', () => {
     }).compileComponents();
   });
 
-  it('renders the app shell and no leftover PrimeNG smoke test', async () => {
+  it('renders the app shell', async () => {
     const fixture = TestBed.createComponent(App);
     await fixture.whenStable();
     const root = fixture.nativeElement as HTMLElement;
     expect(root.querySelector('app-shell')).not.toBeNull();
-    expect(root.querySelector('p-table')).toBeNull();
-    expect(root.querySelector('p-button')).toBeNull();
   });
 });

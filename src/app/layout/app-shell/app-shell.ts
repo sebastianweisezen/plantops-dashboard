@@ -1,6 +1,8 @@
+import { DOCUMENT } from '@angular/common';
 import {
   ChangeDetectionStrategy,
   Component,
+  DestroyRef,
   ElementRef,
   Injector,
   afterNextRender,
@@ -9,6 +11,9 @@ import {
   viewChild,
 } from '@angular/core';
 import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
+
+/** Must match the breakpoint in app-shell.scss: below it the sidebar is an off-canvas menu. */
+const NARROW_VIEWPORT_QUERY = '(max-width: 899px)';
 
 interface NavItem {
   readonly path: string;
@@ -38,6 +43,20 @@ export class AppShell {
   private readonly sidebar = viewChild.required<ElementRef<HTMLElement>>('sidebar');
   private readonly menuButton = viewChild.required<ElementRef<HTMLButtonElement>>('menuButton');
   private readonly main = viewChild.required<ElementRef<HTMLElement>>('main');
+
+  constructor() {
+    // The menu only exists on narrow viewports: close it when the viewport becomes wide, so it cannot stay "open" invisibly.
+    const query = inject(DOCUMENT).defaultView?.matchMedia?.(NARROW_VIEWPORT_QUERY);
+    if (query) {
+      const onChange = (event: MediaQueryListEvent): void => {
+        if (!event.matches) {
+          this.closeMenu();
+        }
+      };
+      query.addEventListener('change', onChange);
+      inject(DestroyRef).onDestroy(() => query.removeEventListener('change', onChange));
+    }
+  }
 
   protected toggleMenu(): void {
     const opening = !this.menuOpen();

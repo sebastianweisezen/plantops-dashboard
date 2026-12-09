@@ -59,7 +59,8 @@
       <span class="demo-tag">Demo data · fictional</span>
     </header>
 
-    <main id="main-content" #main tabindex="-1">
+    <!-- While the menu is open, the page behind it is inert (no keyboard or screen reader access). The topbar stays operable. -->
+    <main id="main-content" #main tabindex="-1" [attr.inert]="menuOpen() ? '' : null">
       <router-outlet />
     </main>
   </div>
