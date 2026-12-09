@@ -11,11 +11,6 @@ describe('App', () => {
     }).compileComponents();
   });
 
-  it('should create the app', () => {
-    const fixture = TestBed.createComponent(App);
-    expect(fixture.componentInstance).toBeTruthy();
-  });
-
   it('renders the heading, a PrimeNG button and a PrimeNG table', async () => {
     const fixture = TestBed.createComponent(App);
     await fixture.whenStable();
