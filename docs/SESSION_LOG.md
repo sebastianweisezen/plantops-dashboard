@@ -1,5 +1,47 @@
 # Session Log
 
+## 2026-12-09 - Phase 0: Kickoff (read-only)
+
+No files were changed during the kickoff itself.
+
+### What was done
+
+- Read `CLAUDE.md`, `docs/PRODUCT_BRIEF.md`, `docs/IMPLEMENTATION_PLAN.md`, `docs/DESIGN_REFERENCE.md`, `docs/DECISIONS.md` and the three images in
+  `docs/design-reference/` (`dashboard.png`, `components.png`, `component-detail.png`; there is no PDF in that folder).
+- Summarised the project (four pages: Dashboard, Components, Component detail, Not-found; Angular 21 + PrimeNG 21; English in the repo) and the
+  phase order (1a, 1b, 2 to 5, optional items last).
+- Listed unclear, contradictory or risky points. Reality was checked against the installed and published package versions, and the docs were corrected
+  where they differed (see the Phase 1a entry).
+
+### Findings and where they are handled
+
+| Finding | Status / planned phase |
+|---|---|
+| PrimeNG 21 needs `@angular/cdk` ^21 (not allowed by the "no other dependency" rule) | Resolved in 1a (CLAUDE.md, ADR-001) |
+| npm `latest` for `primeng` is 22; the 21 line ends at 21.1.10 | Resolved in 1a (installed with an explicit `@21`) |
+| `angular-eslint` latest targets Angular 22 | Resolved in 1a (`angular-eslint@21`) |
+| `npm test` would watch; CI needs non-watch | Resolved in 1a (`ng test --no-watch`) |
+| Bundle budget (500 kB / 1 MB) too small for PrimeNG | Resolved in 1a (1.5 MB / 2 MB, ADR-001) |
+| Mockup vs. brief: alerts count excludes Discontinued in the mockup, "N days ago" labels have no data, KPI naming differs | Open, Phase 2 (follow the brief) |
+| Aura default green may fail 4.5:1 contrast | Open, Phase 1b (teal preset, measure) |
+| Components have no facility; facility filter and "Assets" column must be derived through `asset.componentIds` (a component matches if any of its assets is in the facility) | Open, Phase 1b/3 (assumption to confirm) |
+| 90-day rule needs UTC-safe parsing of `YYYY-MM-DD` to avoid daylight-saving off-by-one | Open, Phase 1b (domain tests incl. exactly 90 days) |
+| Mock JSON must be fetched with relative URLs to work under a sub-path | Open, Phase 1b |
+| GitHub Pages needs a `404.html` SPA fallback, otherwise reloading `/components/:id` returns 404 | Open, Phase 2 (`deploy.yml`) |
+| `p-table` `[value]` needs a mutable array; `let-row` is probably typed `any` | Open, Phase 3 |
+| Warning panel on the detail page must depend on `lifecycleStatus`, not on dates (CLAUDE.md rule 6) | Open, Phase 4 |
+| "Information source" has no URL in the data, so no external link | Open, Phase 4 (plain label) |
+| Stretch items ("Add component", global search) conflict with "no features beyond the brief" | Open (treated as out of scope) |
+| "About 5 sessions" vs. the 1a/1b split | Informational |
+| ADR-001's claims about the PrimeNG 22 licence were not re-verified | Open (noted in ADR-001) |
+
+### Deviations from the kickoff prompt
+
+- The summary was written in English at the person's request (the prompt asked for German) and was longer than 15 lines.
+- The Phase 1a plan was presented in the same message as the summary; implementation started only after the person approved it.
+
+---
+
 ## 2026-12-09 - Phase 1a: Scaffold and quality gates
 
 **Branch:** `feature/scaffold-quality-gates` (local only, not pushed)
