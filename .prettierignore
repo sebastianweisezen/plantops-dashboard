@@ -1,0 +1,11 @@
+/dist
+/.angular
+/coverage
+/node_modules
+package-lock.json
+
+# Hand-written documentation and tool configuration are not auto-formatted.
+*.md
+/docs
+/.claude
+/.vscode
