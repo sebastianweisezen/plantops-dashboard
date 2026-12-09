@@ -156,10 +156,24 @@ The person approved the plan including the three small decisions (custom drawer,
 
 ### Known limitations
 
-- The drawer has no full focus trap (Escape, backdrop and focus return are implemented).
+- Focus is not trapped inside the open menu (the page behind it is inert; Escape, backdrop and focus return are implemented).
+- No focus management or announcement on route changes (planned for the Phase 5 accessibility pass).
 - Not tested: real screen readers, Safari/Firefox, dark-mode OS setting, browser zoom.
 - CI not yet run on GitHub for this branch.
 - Pages are placeholders; domain, data service and `APP_TODAY` are part 2 of Phase 1b.
+
+### Review fixes (after `/review` of this part)
+
+- Verified that each of the first three commits builds and passes its tests, using a scratch copy of the repository outside the project folder
+  (a first attempt with a `node_modules` junction was invalid and was redone).
+- While the menu is open, `<main>` is `inert`; the menu closes when the viewport becomes wide. Checked in the browser: with the menu open, three
+  Tab presses cycled menu link, menu link, menu button and skip link without entering the page content; widening the window closed the menu.
+- New `src/styles/tokens.spec.ts` checks the contrast of the token pairs (reads `_tokens.scss` with `node:fs`; `src/node-fs.d.ts` declares the one
+  function used, so no `@types/node` was added). `?raw` imports are not supported for SCSS by the Angular test builder.
+- `withInMemoryScrolling({ scrollPositionRestoration: 'enabled' })`; the active nav link no longer changes its font weight.
+- Test clean-ups: focus-into-menu, inert, close-on-widen and Escape-while-closed tests added; misleading test name fixed; negative smoke-test assertions removed.
+- Deliberately not done: route-change focus/announcement (Phase 5), skip-link edge case when opened in a new tab (low impact).
+- Result: `npm run lint` all pass, `npm run format:check` passes, `npm test` 5 files / 39 tests passed, `npm run build` succeeds (initial 407.8 kB raw).
 
 ### Next small task
 

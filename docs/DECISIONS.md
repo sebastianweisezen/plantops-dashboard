@@ -49,8 +49,10 @@ business rules are pure functions in `core/domain/` with unit tests. No external
   `#0d7a6f` (5.21:1), and muted text from `#6b7a90` to `#5b6b80` (5.03:1 on the page background). Design tokens live in `src/styles/_tokens.scss`.
 - Document titles use route `title` plus a small `TitleStrategy` that renders "<page> · PlantOps".
 - Route parameters are bound to signal `input()`s with `withComponentInputBinding()`.
-**Consequences:** No extra dependency and a small bundle; the drawer has no full focus trap (Escape, backdrop and focus return are covered).
-If a modal-style trap is needed later, switch to `p-drawer`.
+**Consequences:** No extra dependency and a small bundle. While the menu is open, `<main>` is `inert` (the topbar button stays operable so the
+menu can be closed), the menu closes when the viewport becomes wide (`matchMedia`), and Escape, backdrop and focus return are covered.
+Focus is not trapped inside the menu itself; the document's browser chrome stays reachable. If a stricter modal behaviour is needed later, switch to `p-drawer`.
+A contrast test (`src/styles/tokens.spec.ts`) reads `_tokens.scss` so that token changes cannot silently drop below WCAG AA.
 
 ## ADR-007 - Lite scope (2026-12-08)
 **Context:** The person has only a few days, working in parallel with other tasks. A finished small project is worth more than a large unfinished one.
