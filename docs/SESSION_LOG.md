@@ -419,3 +419,33 @@ Phase 4: component detail page and notes form.
 
 ### Next small task
 Phase 5: quality pass (`feature/final-polish`).
+
+## 2026-12-10 - Phase 5 (part 1): quality pass
+
+**Branch:** `feature/final-polish`, from `main` after PR #8. The plan says to report findings first and wait for approval; the audit was reported, the person answered "Fix all", then everything below was applied.
+
+### Audit (1440, 1024, 768, 390 px; real Tab key presses; contrast measured from the tokens)
+| # | Finding | Fix |
+|---|---|---|
+| 1 must-fix | Detail page 484 px wide at 390 px (wide tables stretched the grid tracks) | `.stack` uses `grid-template-columns: minmax(0, 1fr)` and `min-width: 0`; tables now scroll inside their own region. A first attempt with only `min-width: 0` was not enough and was re-measured. |
+| 2 | Very long unbroken names overflowed alerts and headings | `overflow-wrap: anywhere` on `h1`, `h2`, alert names and list name links |
+| 3 | List name links 21 px high | Vertical padding, now 28 px |
+| 4 | Thin 1 px focus outline on sortable headers | 2 px app-wide focus ring |
+| 5 | Unknown id kept the title "Component detail" | Title is the component name or "Component not found" once data is loaded |
+
+### Commands and results
+| Command | Result |
+|---|---|
+| `npm run lint` | Pass |
+| `npm run format:check` | Pass |
+| `npm test` | 24 files, 263 tests pass (3 new title tests) |
+| `npm run build` | Succeeds; initial 480.33 kB raw (110.41 kB transferred) |
+| Browser re-check | 390 px: detail page 390 px wide, also with a 114-character heading; dashboard with long alert names 390 px; 768 and 1440 px: no sideways scroll on any page; titles correct |
+
+### Known limitations
+- Screen reader not tested. Error and loading states were covered by unit tests, not re-triggered in the browser.
+- The covered menu button focus flaw (Phase 1b) is still open by the person's decision.
+- Contrast: every text pair measured at least 5:1; the amber chart colour is 3.19:1 as a graphic (values are also given as text).
+
+### Next small task
+Phase 5 part 2: final README, licence, secret scan (`feature/readme`).
