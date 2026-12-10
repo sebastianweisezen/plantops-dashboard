@@ -4,7 +4,7 @@ A small Angular dashboard for tracking lifecycle risk of plant components (obsol
 It is a portfolio project for a **fictional** manufacturing company. All data is invented, and the project is not affiliated with any company.
 
 **Live demo:** <https://sebastianweisezen.github.io/plantops-dashboard/>
-(works once the first deployment has run; see [Deployment](#deployment))
+(updated automatically after every merge into `main`; see [Deployment](#deployment))
 
 > Work in progress. This README lists only what exists today. See [Status](#status).
 
@@ -15,8 +15,8 @@ It is a portfolio project for a **fictional** manufacturing company. All data is
 | App shell: sidebar, topbar, responsive menu (390 px and up), lazy routes, document titles, not-found page | Done |
 | Dashboard: four KPI cards, asset-health donut (SVG), lifecycle alerts linking to component pages, loading, error and empty states | Done |
 | Domain rules (lifecycle alerts, stale verification after 90 days, affected assets, asset health) and demo data loaded over HTTP | Done |
-| Components list (search, filters, sorting, pagination) | Not started (placeholder page) |
-| Component detail and notes form | Not started (placeholder page) |
+| Components list: search, lifecycle/manufacturer/facility filters, sortable columns, pagination, filter state in the URL | Done |
+| Component detail: lifecycle information, affected assets, replacement candidates, not-found state, notes form with validation (notes are kept in memory only) | Done |
 | Screenshots, final README, licence | Not started |
 
 ## Tech stack

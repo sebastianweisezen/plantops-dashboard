@@ -1,0 +1,278 @@
+@switch (data.status()) {
+  @case ('error') {
+    <app-error-state [message]="data.error() ?? ''" (retry)="data.retry()" />
+  }
+  @case ('loaded') {
+    @let d = detail();
+    @if (d === null) {
+      <app-page-header
+        title="Component not found"
+        [subtitle]="
+          'There is no component with the id “' +
+          id() +
+          '”. It may have been removed or the link is wrong.'
+        "
+      />
+      <p class="back"><a routerLink="/components">Back to all components</a></p>
+    } @else {
+      <nav class="breadcrumb" aria-label="Breadcrumb">
+        <a routerLink="/components">Components</a>
+        <span aria-hidden="true">/</span>
+        <span aria-current="page">{{ d.component.name }}</span>
+      </nav>
+
+      <header class="head">
+        <h1>{{ d.component.name }}</h1>
+        <app-status-badge [badge]="{ kind: 'lifecycle', value: d.component.lifecycleStatus }" />
+      </header>
+      <p class="subtitle">
+        {{ d.component.description }} · Part number {{ d.component.partNumber }}
+      </p>
+
+      <section class="facts" aria-label="Key facts">
+        <dl class="fact">
+          <dt>Manufacturer</dt>
+          <dd>{{ d.component.manufacturer }}</dd>
+        </dl>
+        <dl class="fact">
+          <dt>Part number</dt>
+          <dd>{{ d.component.partNumber }}</dd>
+        </dl>
+        <dl class="fact">
+          <dt>Affected assets</dt>
+          <dd [class.fact__value--alert]="d.affectedAssets.length > 0 && d.warning !== null">
+            {{ d.affectedAssets.length }}
+          </dd>
+        </dl>
+        <dl class="fact">
+          <dt>Last verified</dt>
+          <dd>{{ d.component.lastVerifiedAt }}</dd>
+        </dl>
+      </section>
+
+      <div class="grid">
+        <div class="stack">
+          <app-data-card
+            title="Lifecycle information"
+            subtitle="Latest verified manufacturer information"
+          >
+            <dl class="info">
+              <div>
+                <dt>Current status</dt>
+                <dd>
+                  <app-status-badge
+                    [badge]="{ kind: 'lifecycle', value: d.component.lifecycleStatus }"
+                  />
+                </dd>
+              </div>
+              <div>
+                <dt>Category</dt>
+                <dd>{{ d.component.category }}</dd>
+              </div>
+              <div>
+                <dt>End-of-life announced</dt>
+                <dd>{{ d.component.eolAnnouncedOn ?? 'Not announced' }}</dd>
+              </div>
+              <div>
+                <dt>End-of-life date</dt>
+                <dd>{{ d.component.eolDate ?? 'Not set' }}</dd>
+              </div>
+              <div>
+                <dt>Last verified</dt>
+                <dd>
+                  {{ d.component.lastVerifiedAt }}
+                  @if (d.stale) {
+                    <span class="stale">Not verified in 90+ days</span>
+                  }
+                </dd>
+              </div>
+              <div>
+                <dt>Information source</dt>
+                <dd>{{ d.sourceLabel }}</dd>
+              </div>
+            </dl>
+            @if (d.warning) {
+              <p class="warning" role="note"><strong>Action required.</strong> {{ d.warning }}</p>
+            }
+          </app-data-card>
+
+          <app-data-card
+            title="Replacement candidates"
+            subtitle="Suggested alternatives for engineering review"
+          >
+            @if (d.candidates.length === 0) {
+              <app-empty-state
+                title="No replacement candidates"
+                message="None have been suggested for this component."
+              />
+            } @else {
+              <div
+                class="table-scroll"
+                role="region"
+                aria-label="Replacement candidates table"
+                tabindex="0"
+              >
+                <table class="table">
+                  <thead>
+                    <tr>
+                      <th scope="col">Component</th>
+                      <th scope="col">Compatibility</th>
+                      <th scope="col">Lead time</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    @for (row of d.candidates; track row.candidate.id) {
+                      <tr>
+                        <td>
+                          <a class="strong" [routerLink]="['/components', row.candidate.id]">{{
+                            row.candidate.name
+                          }}</a>
+                          <div class="muted">
+                            {{ row.candidate.manufacturer }} · {{ row.candidate.partNumber }}
+                          </div>
+                        </td>
+                        <td>
+                          <app-status-badge
+                            [badge]="{ kind: 'compatibility', value: row.compatibility }"
+                          />
+                        </td>
+                        <td>{{ countLabel(row.leadTimeWeeks, 'week') }}</td>
+                      </tr>
+                    }
+                  </tbody>
+                </table>
+              </div>
+            }
+            <p class="disclaimer">
+              <strong>Engineering note.</strong> Confirm electrical and mechanical compatibility
+              before approving a replacement. Demo data only.
+            </p>
+          </app-data-card>
+        </div>
+
+        <div class="stack">
+          <app-data-card
+            title="Affected assets"
+            [subtitle]="
+              countLabel(d.affectedAssets.length, 'asset') + ' currently use this component'
+            "
+          >
+            @if (d.affectedAssets.length === 0) {
+              <app-empty-state
+                title="Not installed in any asset"
+                message="No asset lists this component."
+              />
+            } @else {
+              <div
+                class="table-scroll"
+                role="region"
+                aria-label="Affected assets table"
+                tabindex="0"
+              >
+                <table class="table">
+                  <thead>
+                    <tr>
+                      <th scope="col">Asset</th>
+                      <th scope="col">Facility</th>
+                      <th scope="col">Priority</th>
+                      <th scope="col">Status</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    @for (asset of d.affectedAssets; track asset.id) {
+                      <tr>
+                        <td>
+                          <span class="strong">{{ asset.name }}</span>
+                          <div class="muted">Asset ID {{ asset.id }}</div>
+                        </td>
+                        <td>{{ asset.facility }}</td>
+                        <td>
+                          <app-status-badge
+                            [badge]="{ kind: 'priority', value: asset.criticality }"
+                          />
+                        </td>
+                        <td>
+                          <app-status-badge [badge]="{ kind: 'asset', value: asset.status }" />
+                        </td>
+                      </tr>
+                    }
+                  </tbody>
+                </table>
+              </div>
+            }
+          </app-data-card>
+
+          <app-data-card
+            title="Notes"
+            subtitle="Kept in memory only: notes are lost when you reload the page."
+          >
+            <form class="note-form" [formGroup]="form" (ngSubmit)="submit()" novalidate>
+              <div class="field">
+                <label for="note-author">Author</label>
+                <input
+                  #authorField
+                  pInputText
+                  id="note-author"
+                  formControlName="author"
+                  autocomplete="name"
+                  [attr.aria-invalid]="fieldError('author') ? 'true' : null"
+                  [attr.aria-describedby]="
+                    'note-author-hint' + (fieldError('author') ? ' note-author-error' : '')
+                  "
+                />
+                <p id="note-author-hint" class="hint">
+                  {{ authorLimits.min }} to {{ authorLimits.max }} characters.
+                </p>
+                @if (fieldError('author'); as message) {
+                  <p id="note-author-error" class="error">{{ message }}</p>
+                }
+              </div>
+              <div class="field">
+                <label for="note-text">Note</label>
+                <textarea
+                  #textField
+                  pTextarea
+                  id="note-text"
+                  rows="4"
+                  formControlName="text"
+                  [attr.aria-invalid]="fieldError('text') ? 'true' : null"
+                  [attr.aria-describedby]="
+                    'note-text-hint' + (fieldError('text') ? ' note-text-error' : '')
+                  "
+                ></textarea>
+                <p id="note-text-hint" class="hint">
+                  {{ noteLimits.min }} to {{ noteLimits.max }} characters.
+                </p>
+                @if (fieldError('text'); as message) {
+                  <p id="note-text-error" class="error">{{ message }}</p>
+                }
+              </div>
+              <div class="actions">
+                <p-button type="submit" label="Add note" icon="pi pi-plus" />
+                <p class="confirmation" role="status">{{ confirmation() }}</p>
+              </div>
+            </form>
+
+            @if (notes().length === 0) {
+              <p class="muted">No notes yet for this component.</p>
+            } @else {
+              <ul class="notes" aria-label="Notes for this component">
+                @for (note of notes(); track note.id) {
+                  <li class="note">
+                    <p class="note__meta">
+                      <strong>{{ note.author }}</strong> · {{ note.createdOn }}
+                    </p>
+                    <p class="note__text">{{ note.text }}</p>
+                  </li>
+                }
+              </ul>
+            }
+          </app-data-card>
+        </div>
+      </div>
+    }
+  }
+  @default {
+    <app-loading-skeleton label="Loading component" />
+  }
+}

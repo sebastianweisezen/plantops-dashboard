@@ -39,7 +39,8 @@ describe('routes', () => {
   it('binds the :id route parameter to the detail page, also for unknown ids', async () => {
     const page = await harness.navigateByUrl('/components/ABC-123', ComponentDetailPage);
     expect(page.id()).toBe('ABC-123');
-    expect((harness.routeNativeElement as HTMLElement).textContent).toContain('ABC-123');
+    // The page waits for the data; what it shows for an unknown id is covered in the page's own spec.
+    expect((harness.routeNativeElement as HTMLElement).textContent).toContain('Loading component');
   });
 
   it('shows the not-found page for unknown URLs, including deep unknown paths', async () => {

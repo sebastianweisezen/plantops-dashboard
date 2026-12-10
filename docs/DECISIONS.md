@@ -114,6 +114,15 @@ replaces the history entry instead of adding one per keystroke. Sorting stays in
 Facility filter: components have no facility of their own, so it matches components installed in at least one asset of that facility.
 **Consequences:** Back/forward and shared links work. A sort choice is lost on reload. The table row is clickable for mouse users; the name link is the keyboard path.
 
+## ADR-013 - Notes form: reactive form, pure rules, in-memory service (2026-12-10)
+**Context:** Phase 4 needs a validated form (author 2-40, note 3-300 characters) and notes without a backend.
+**Decision:** The form is a typed reactive form. The rule itself is the pure function `textError` (trimmed value, so spaces alone are "required"); a thin
+validator wraps it and `errorMessage` produces the English text, so every rule is tested without Angular. Messages appear after a field was touched or after
+the first submit, are linked with `aria-describedby` and `aria-invalid`, and an invalid submit moves focus to the first invalid field. Notes live in
+`NotesService` (a root singleton with a signal): they survive navigation but not a reload, and the UI says so. Affected assets are derived with
+`affectedAssets`, never stored.
+**Consequences:** No persistence by design. A new note gets its id from a counter and its date from `APP_TODAY`, so tests are deterministic.
+
 ## ADR-007 - Lite scope (2026-12-08)
 **Context:** The person has only a few days, working in parallel with other tasks. A finished small project is worth more than a large unfinished one.
 **Decision:** Dashboard, Components list, Component detail (with a validated note form), CI and a live demo. No Assets/Maintenance pages, no Docker (optional last step), no GitLab/Capacitor.
