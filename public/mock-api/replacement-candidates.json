@@ -1,0 +1,38 @@
+[
+  {
+    "componentId": "CMP-001",
+    "candidateComponentId": "CMP-009",
+    "compatibility": "high",
+    "leadTimeWeeks": 12
+  },
+  {
+    "componentId": "CMP-002",
+    "candidateComponentId": "CMP-010",
+    "compatibility": "review",
+    "leadTimeWeeks": 16
+  },
+  {
+    "componentId": "CMP-003",
+    "candidateComponentId": "CMP-011",
+    "compatibility": "high",
+    "leadTimeWeeks": 6
+  },
+  {
+    "componentId": "CMP-005",
+    "candidateComponentId": "CMP-013",
+    "compatibility": "review",
+    "leadTimeWeeks": 10
+  },
+  {
+    "componentId": "CMP-006",
+    "candidateComponentId": "CMP-014",
+    "compatibility": "low",
+    "leadTimeWeeks": 20
+  },
+  {
+    "componentId": "CMP-007",
+    "candidateComponentId": "CMP-015",
+    "compatibility": "review",
+    "leadTimeWeeks": 8
+  }
+]

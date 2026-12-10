@@ -1,0 +1,82 @@
+[
+  {
+    "id": "AST-001",
+    "name": "Packaging Line A",
+    "facility": "Riverside Plant",
+    "status": "critical",
+    "criticality": "high",
+    "componentIds": ["CMP-001", "CMP-003", "CMP-012", "CMP-018"]
+  },
+  {
+    "id": "AST-002",
+    "name": "Conveyor System 2",
+    "facility": "Riverside Plant",
+    "status": "needs-attention",
+    "criticality": "medium",
+    "componentIds": ["CMP-001", "CMP-004", "CMP-019"]
+  },
+  {
+    "id": "AST-003",
+    "name": "Bottling Filler",
+    "facility": "Riverside Plant",
+    "status": "operational",
+    "criticality": "high",
+    "componentIds": ["CMP-002", "CMP-020", "CMP-021"]
+  },
+  {
+    "id": "AST-004",
+    "name": "Hydraulic Press 5",
+    "facility": "Northgate Works",
+    "status": "critical",
+    "criticality": "high",
+    "componentIds": ["CMP-005", "CMP-006", "CMP-022"]
+  },
+  {
+    "id": "AST-005",
+    "name": "CNC Mill 3",
+    "facility": "Northgate Works",
+    "status": "needs-attention",
+    "criticality": "medium",
+    "componentIds": ["CMP-002", "CMP-007", "CMP-023"]
+  },
+  {
+    "id": "AST-006",
+    "name": "Paint Booth Controller",
+    "facility": "Northgate Works",
+    "status": "operational",
+    "criticality": "low",
+    "componentIds": ["CMP-017", "CMP-024"]
+  },
+  {
+    "id": "AST-007",
+    "name": "Robot Cell 1",
+    "facility": "Lakeshore Assembly",
+    "status": "needs-attention",
+    "criticality": "high",
+    "componentIds": ["CMP-003", "CMP-007", "CMP-013"]
+  },
+  {
+    "id": "AST-008",
+    "name": "Test Bench 4",
+    "facility": "Lakeshore Assembly",
+    "status": "operational",
+    "criticality": "low",
+    "componentIds": ["CMP-006", "CMP-014"]
+  },
+  {
+    "id": "AST-009",
+    "name": "Palletizer",
+    "facility": "Lakeshore Assembly",
+    "status": "operational",
+    "criticality": "medium",
+    "componentIds": ["CMP-009", "CMP-015", "CMP-016"]
+  },
+  {
+    "id": "AST-010",
+    "name": "Cooling Loop Pumps",
+    "facility": "Riverside Plant",
+    "status": "operational",
+    "criticality": "medium",
+    "componentIds": ["CMP-004", "CMP-011"]
+  }
+]
