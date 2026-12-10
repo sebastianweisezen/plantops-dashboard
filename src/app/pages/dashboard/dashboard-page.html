@@ -1,0 +1,99 @@
+<header class="page-header">
+  <h1>Dashboard</h1>
+  <p class="page-header__subtitle">
+    Asset health and lifecycle risk across your facilities. Demo data as of {{ today }}.
+  </p>
+</header>
+
+@switch (data.status()) {
+  @case ('error') {
+    <app-error-state [message]="data.error() ?? ''" (retry)="data.retry()" />
+  }
+  @case ('loaded') {
+    @if (isEmpty()) {
+      <app-empty-state
+        title="No data to show"
+        message="The demo data contains no assets and no components."
+      />
+    } @else {
+      @let s = summary();
+
+      <section aria-labelledby="kpi-heading">
+        <h2 id="kpi-heading" class="visually-hidden">Key figures</h2>
+        <div class="kpis">
+          <app-kpi-card label="Assets monitored" [value]="s.assetsMonitored" icon="pi-box">
+            Across {{ countLabel(s.facilityCount, 'facility', 'facilities') }}
+          </app-kpi-card>
+          <app-kpi-card
+            label="Components tracked"
+            [value]="s.componentsTracked"
+            icon="pi-microchip"
+          >
+            In the component catalogue
+          </app-kpi-card>
+          <app-kpi-card
+            label="Lifecycle alerts"
+            [value]="s.alertCount"
+            icon="pi-flag"
+            [tone]="s.alertCount > 0 ? 'danger' : 'default'"
+          >
+            {{ alertBreakdownText() }}
+          </app-kpi-card>
+          <app-kpi-card label="Not verified in 90+ days" [value]="s.staleCount" icon="pi-clock">
+            Of {{ countLabel(s.componentsTracked, 'component') }}
+          </app-kpi-card>
+        </div>
+      </section>
+
+      <div class="panels">
+        <app-data-card title="Asset health" subtitle="Operational status across all facilities">
+          <app-donut-chart [entries]="s.assetHealth" />
+        </app-data-card>
+
+        <app-data-card title="Lifecycle alerts" subtitle="Components that may require action">
+          <a card-action routerLink="/components">View all components</a>
+
+          @if (s.alerts.length === 0) {
+            <app-empty-state
+              title="No lifecycle alerts"
+              message="All tracked components are active."
+            />
+          } @else {
+            <ul class="alerts">
+              @for (item of s.alerts; track item.component.id) {
+                <li class="alert" [attr.data-status]="item.component.lifecycleStatus">
+                  <div class="alert__top">
+                    <app-status-badge
+                      [badge]="{ kind: 'lifecycle', value: item.component.lifecycleStatus }"
+                    />
+                    <span class="alert__verified"
+                      >Last verified {{ item.component.lastVerifiedAt }}</span
+                    >
+                  </div>
+                  <a class="alert__name" [routerLink]="['/components', item.component.id]">
+                    {{ item.component.name }}
+                  </a>
+                  <p class="alert__meta">
+                    {{ item.component.manufacturer }} · {{ item.component.partNumber }}
+                  </p>
+                  <p class="alert__impact">
+                    Affects {{ countLabel(item.affectedAssetCount, 'asset') }}
+                    @if (item.stale) {
+                      <span class="alert__stale">· Not verified in 90+ days</span>
+                    }
+                  </p>
+                </li>
+              }
+            </ul>
+          }
+          <p class="note">
+            Lifecycle statuses are stored values from the latest verified information.
+          </p>
+        </app-data-card>
+      </div>
+    }
+  }
+  @default {
+    <app-loading-skeleton label="Loading dashboard data" />
+  }
+}
