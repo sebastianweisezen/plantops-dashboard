@@ -15,6 +15,12 @@ body {
   line-height: 1.5;
 }
 
+h1,
+h2 {
+  // Very long names without spaces must wrap instead of pushing the page wider than the screen.
+  overflow-wrap: anywhere;
+}
+
 h1 {
   margin: 0 0 0.5rem;
   font-size: 1.75rem;

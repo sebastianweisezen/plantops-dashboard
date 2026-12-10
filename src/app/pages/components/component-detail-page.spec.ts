@@ -179,6 +179,28 @@ describe('ComponentDetailPage', () => {
     });
   });
 
+  describe('document title', () => {
+    it('uses the component name once the data is loaded', async () => {
+      await open('/components/CMP-1');
+      await respond();
+      expect(document.title).toBe('Servo Drive · PlantOps');
+    });
+
+    it('says "Component not found" for an unknown id', async () => {
+      await open('/components/xyz');
+      await respond();
+      expect(document.title).toBe('Component not found · PlantOps');
+    });
+
+    it('follows a link to another component', async () => {
+      await open('/components/CMP-1');
+      await respond();
+      await harness.navigateByUrl('/components/CMP-2', ComponentDetailPage);
+      await settle();
+      expect(document.title).toBe('Servo Drive Next · PlantOps');
+    });
+  });
+
   describe('unknown id', () => {
     it('shows a clear not-found state with a way back', async () => {
       await open('/components/xyz');

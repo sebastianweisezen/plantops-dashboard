@@ -2,6 +2,7 @@ import {
   ChangeDetectionStrategy,
   Component,
   computed,
+  effect,
   ElementRef,
   inject,
   input,
@@ -14,6 +15,7 @@ import {
   ReactiveFormsModule,
   ValidationErrors,
 } from '@angular/forms';
+import { Title } from '@angular/platform-browser';
 import { RouterLink } from '@angular/router';
 import { Button } from 'primeng/button';
 import { InputText } from 'primeng/inputtext';
@@ -21,6 +23,7 @@ import { Textarea } from 'primeng/textarea';
 
 import { APP_TODAY } from '../../core/app-today.token';
 import { DataService } from '../../core/data/data.service';
+import { APP_NAME } from '../../core/page-title.strategy';
 import { buildComponentDetail, findComponent } from '../../core/domain/component-detail';
 import {
   AUTHOR_LIMITS,
@@ -77,6 +80,7 @@ export class ComponentDetailPage {
   protected readonly data = inject(DataService);
   protected readonly notesService = inject(NotesService);
   private readonly today = inject(APP_TODAY);
+  private readonly titleService = inject(Title);
 
   protected readonly authorLimits = AUTHOR_LIMITS;
   protected readonly noteLimits = NOTE_TEXT_LIMITS;
@@ -113,6 +117,14 @@ export class ComponentDetailPage {
 
   constructor() {
     this.data.load();
+    // Once the data is there the title can be specific: the component name, or "Component not found" for an unknown id.
+    effect(() => {
+      if (this.data.status() === 'loaded') {
+        this.titleService.setTitle(
+          `${this.component()?.name ?? 'Component not found'} · ${APP_NAME}`,
+        );
+      }
+    });
   }
 
   /** The message for a field, or null while it is valid or not yet "dirty enough" to nag the user. */

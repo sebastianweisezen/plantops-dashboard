@@ -65,6 +65,10 @@
 .stack {
   display: grid;
   gap: 1rem;
+  // Grid items and tracks default to a minimum of their content width, so a wide table would stretch the column
+  // (and the page) past the viewport. minmax(0, 1fr) lets the column shrink; the table then scrolls in its own region.
+  grid-template-columns: minmax(0, 1fr);
+  min-width: 0;
 }
 
 .info {

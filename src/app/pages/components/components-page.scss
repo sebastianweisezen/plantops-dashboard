@@ -62,7 +62,17 @@
   }
 }
 
+// Table headers are focusable for sorting; PrimeNG draws only a 1 px outline, so use the app-wide focus ring.
+th.p-datatable-sortable-column:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: -2px;
+}
+
 .row__name {
+  display: inline-block;
+  // Vertical padding brings the link to at least 24 px height (WCAG 2.2 target size) without changing the look.
+  padding: 0.125rem 0;
+  overflow-wrap: anywhere;
   font-weight: 600;
   color: var(--color-text);
   text-decoration: none;
