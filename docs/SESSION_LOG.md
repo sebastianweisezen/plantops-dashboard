@@ -391,3 +391,31 @@ Phase 3: components list (`p-table`, search, filters, sorting, pagination, URL q
 
 ### Next small task
 Phase 4: component detail page and notes form.
+
+## 2026-12-10 - Phase 4: component detail and notes form
+
+**Branch:** `feature/component-detail`, from `main` after PR #7 (components list). The plan asks for a short plan and approval first; the person had instructed to continue through the plan autonomously, so the plan was followed directly.
+
+### Implemented
+- `core/domain/component-detail.ts` (pure, tested): `findComponent`, `buildComponentDetail` (affected assets derived and sorted, candidates resolved and sorted, staleness, warning text for End of Life and NRND, source label).
+- `core/domain/note-rules.ts` (pure, tested): trimmed 2-40 / 3-300 character rules, English messages, note creation, per-component newest-first list.
+- `core/notes/notes.service.ts`: in-memory notes (signal).
+- `pages/components/component-detail-page.*`: header with status badge, fact cards, lifecycle card with warning panel, affected assets table, replacement candidates table with compatibility badge and engineering disclaimer, notes form and list, loading/error/not-found states (the not-found view has an `h1` and a way back).
+- README status table and the outdated live-demo sentence updated. ADR-013.
+
+### Commands and results
+| Command | Result |
+|---|---|
+| `npm run lint` | Pass |
+| `npm run format:check` | Pass |
+| `npm test` | 24 files, 260 tests pass |
+| `npm run build` | Succeeds; initial 480.21 kB raw (110.19 kB transferred); lazy `component-detail-page` chunk 22.05 kB raw (6.15 kB) |
+| Browser (dev server, narrow pane) | `/components/CMP-001` shows all cards; empty submit shows both messages, focus goes to Author, `aria-describedby`/`aria-invalid` set; a valid note appears, form clears, "Note added." shown; the note survives following a candidate link and going back; `/components/xyz` shows the not-found view; no console errors |
+
+### Known limitations
+- Not checked: screen-reader output, keyboard walk-through of the whole page, widths other than the narrow pane.
+- Notes are lost on reload (by design, labelled in the UI).
+- Replacement candidates that point to a missing component are skipped silently.
+
+### Next small task
+Phase 5: quality pass (`feature/final-polish`).
