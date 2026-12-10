@@ -1,0 +1,116 @@
+.page-header {
+  margin-bottom: 1.5rem;
+}
+
+.page-header__subtitle {
+  margin: 0;
+  color: var(--color-text-muted);
+}
+
+.kpis {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr));
+  gap: 1rem;
+  margin-bottom: 1rem;
+}
+
+.panels {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr));
+  gap: 1rem;
+  align-items: start;
+}
+
+.alerts {
+  display: grid;
+  gap: 0.75rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.alert {
+  position: relative;
+  padding: 0.75rem 1rem;
+  border: 1px solid var(--color-border);
+  border-radius: 0.625rem;
+  background: var(--color-surface);
+
+  &[data-status='end-of-life'] {
+    background: color-mix(in srgb, var(--color-danger-bg) 35%, var(--color-surface));
+    border-color: color-mix(in srgb, var(--color-chart-danger) 25%, var(--color-surface));
+  }
+
+  &[data-status='nrnd'] {
+    background: color-mix(in srgb, var(--color-warning-bg) 35%, var(--color-surface));
+    border-color: color-mix(in srgb, var(--color-chart-warning) 25%, var(--color-surface));
+  }
+
+  &:hover {
+    border-color: var(--color-primary);
+  }
+
+  &:focus-within {
+    outline: 2px solid var(--color-focus);
+    outline-offset: 2px;
+  }
+}
+
+.alert__top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.25rem 0.75rem;
+}
+
+.alert__verified {
+  font-size: 0.75rem;
+  color: var(--color-text-muted);
+}
+
+.alert__name {
+  display: inline-block;
+  margin-top: 0.5rem;
+  font-weight: 600;
+  color: var(--color-text);
+  text-decoration: none;
+
+  // The link covers the whole card, so the entire alert is clickable; the focus ring is drawn on the card instead.
+  &::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+  }
+
+  &:hover {
+    text-decoration: underline;
+  }
+
+  &:focus-visible {
+    outline: none;
+  }
+}
+
+.alert__meta,
+.alert__impact {
+  margin: 0.125rem 0 0;
+  font-size: 0.8125rem;
+  color: var(--color-text-muted);
+}
+
+.alert__impact {
+  color: var(--color-text);
+}
+
+.alert__stale {
+  color: var(--color-warning-text);
+  font-weight: 600;
+}
+
+.note {
+  margin: 1rem 0 0;
+  font-size: 0.75rem;
+  text-align: center;
+  color: var(--color-text-muted);
+}

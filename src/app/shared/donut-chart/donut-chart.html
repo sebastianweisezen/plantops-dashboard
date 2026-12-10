@@ -1,0 +1,33 @@
+<div class="donut">
+  <svg class="donut__chart" viewBox="0 0 120 120" role="img" [attr.aria-label]="chartLabel()">
+    <circle class="donut__track" cx="60" cy="60" [attr.r]="radius" />
+    <g transform="rotate(-90 60 60)">
+      @for (segment of segments(); track segment.status) {
+        <circle
+          class="donut__segment"
+          [attr.data-status]="segment.status"
+          cx="60"
+          cy="60"
+          [attr.r]="radius"
+          [attr.stroke-dasharray]="segment.dashArray"
+          [attr.stroke-dashoffset]="segment.dashOffset"
+        />
+      }
+    </g>
+    <text class="donut__total" x="60" y="62" text-anchor="middle">{{ total() }}</text>
+    <text class="donut__caption" x="60" y="76" text-anchor="middle">Total assets</text>
+  </svg>
+
+  <ul class="legend" aria-label="Asset health breakdown">
+    @for (row of rows(); track row.status) {
+      <li class="legend__row">
+        <span class="legend__dot" aria-hidden="true" [attr.data-status]="row.status"></span>
+        <span class="legend__label">{{ row.label }}</span>
+        {{ ' ' }}
+        <span class="legend__value"
+          ><strong>{{ row.count }}</strong> ({{ row.percentText }})</span
+        >
+      </li>
+    }
+  </ul>
+</div>

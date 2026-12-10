@@ -57,6 +57,9 @@ describe('design tokens', () => {
     ['color-focus', 'color-surface', 3],
     ['color-nav-focus', 'color-nav-bg', 3],
     ['color-nav-accent', 'color-nav-bg', 3],
+    ['color-chart-success', 'color-surface', 3],
+    ['color-chart-warning', 'color-surface', 3],
+    ['color-chart-danger', 'color-surface', 3],
   ])('%s on %s has a contrast ratio of at least %s:1', (foreground, background, minimum) => {
     const fg = foreground.startsWith('#') ? foreground : token(foreground);
     expect(contrastRatio(fg, token(background))).toBeGreaterThanOrEqual(minimum);

@@ -1,3 +1,5 @@
+import { provideHttpClient } from '@angular/common/http';
+import { provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
 import { Title } from '@angular/platform-browser';
 import { provideRouter, TitleStrategy, withComponentInputBinding } from '@angular/router';
@@ -16,6 +18,9 @@ describe('PageTitleStrategy', () => {
         // The extra route must come before the '**' wildcard of the real routes.
         provideRouter([{ path: 'untitled', children: [] }, ...routes], withComponentInputBinding()),
         { provide: TitleStrategy, useClass: PageTitleStrategy },
+        // The dashboard route loads data; HttpClient is faked so no request leaves the test.
+        provideHttpClient(),
+        provideHttpClientTesting(),
       ],
     });
     harness = await RouterTestingHarness.create();

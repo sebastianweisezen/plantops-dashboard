@@ -21,6 +21,8 @@ Desktop-first, fully usable at 390px width (sidebar collapses to a menu button; 
 Status colours (always pair with a text label, never colour alone):
 Active = green, NRND = amber, End of Life = red, Discontinued = grey. Asset health: Operational green, Needs attention amber, Critical red.
 Priority badges: High red, Medium amber, Low grey. Compatibility: High green, Review amber, Low grey.
+Chart colours for graphics (donut segments): `--color-chart-success #15803d`, `--color-chart-warning #d97706`, `--color-chart-danger #dc2626`
+(at least 3:1 against `--color-surface`; the legend always names the status in text).
 Verify text/background contrast >= 4.5:1; adjust the approximate values if needed.
 
 ## Shared building blocks (build once, reuse)
