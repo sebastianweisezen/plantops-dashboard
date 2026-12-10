@@ -449,3 +449,41 @@ Phase 5: quality pass (`feature/final-polish`).
 
 ### Next small task
 Phase 5 part 2: final README, licence, secret scan (`feature/readme`).
+
+## 2026-12-10 - Phase 5 (part 2): final README, licence, secret scan
+
+**Branch:** `feature/readme`, from `main` after PR #9 (quality pass).
+
+### Implemented
+- Final `README.md`: description, live demo, screenshots, features, tech stack, getting started, scripts, architecture (folders, data flow, rule functions, `APP_TODAY`), deployment, AI-assisted workflow, scope and limitations, possible next steps (everything that was cut), licence.
+- `LICENSE` (MIT, 2026, Sebastian Weise). The licence covers the own code; packages keep their licences.
+- `docs/screenshots/{dashboard,components,component-detail}.png`: taken with headless Chrome (1440 px wide) from the local dev server, so they match the code in this branch.
+
+### Secret and personal-data scan (working tree and all 54 commits)
+| Check | Result |
+|---|---|
+| Secret-like words (`password`, `secret`, `token`, `apikey`, `bearer`, `authorization`) in the tree | Only design tokens, `APP_TODAY` (`InjectionToken`) and the Pages permission `id-token: write`. No credentials. |
+| Key shapes (AWS, GitHub tokens, `sk-`, Slack, private-key headers) in the tree and in every revision | 0 hits |
+| Tracked `.env`, key, certificate or credential files, ever, in history | None |
+| Absolute local paths (`C:\Users`, `D:\`, `AppData`, local folder names), tree and history | None |
+| Email addresses in file contents, tree and history | None |
+| URLs in the tree | `localhost`, Angular and TypeScript docs, Microsoft links in `.vscode`, the live demo. No CDN, font or tracking URLs. |
+| `.vscode/mcp.json` | Only the Angular CLI MCP server started with `npx`; no keys |
+| Git author metadata | **Finding:** 45 of 54 commits carry the personal address `sebi_weise@web.de` as author and committer; 9 use the GitHub noreply address. Commit metadata is public on a public repository. Not rewritten (that would need a force-push); see below. |
+| Third-party assets | `public/favicon.ico` is the default Angular CLI icon. `docs/design-reference/*.png` are AI-generated mockups with fictional content. No third-party logos, screenshots, fonts or copied code found. Icons and fonts come from the MIT-licensed npm packages `primeicons` and `primeng`. |
+
+### Commands and results
+| Command | Result |
+|---|---|
+| `npm run lint`, `npm run format:check` | Pass |
+| `npm test` | 24 files, 263 tests pass |
+| `npm run build` | Succeeds; initial 480.33 kB raw (110.42 kB transferred) |
+| README local links | All 8 targets exist |
+
+### Open decisions for the person
+- Whether to switch `git config user.email` to the GitHub noreply address for future commits (no change made here). Existing commits would only change with a history rewrite and force-push, which was not done.
+- Whether to replace the default Angular favicon with an own icon.
+- GitHub "About" box: description and topics (Angular, TypeScript, PrimeNG) must be set in the repository settings by the person.
+
+### Next small task
+Optional: Docker (`feature/docker`). Docker is not installed on this machine, so the image build would be checked in CI only.
