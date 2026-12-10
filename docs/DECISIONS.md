@@ -74,6 +74,23 @@ A contrast test (`src/styles/tokens.spec.ts`) reads `_tokens.scss` so that token
   record-level schema check.
 - `mock-data.spec.ts` pins the expected demo numbers and fails when the JSON is edited. This is intended: it documents the values the dashboard shows.
 
+## ADR-010 - Dashboard and shared building blocks (2026-12-10)
+**Context:** Phase 2 builds the first real page and the blocks later pages reuse.
+**Decision:**
+- All dashboard figures come from one pure function, `summarizeDashboard(components, assets, today)` in `core/domain/`; the page only wraps it in a
+  `computed()` and the template displays values. Text helpers (`countLabel`) are pure functions as well.
+- `StatusBadge` takes a discriminated union (`{ kind: 'lifecycle' | 'asset' | 'priority' | 'compatibility', value }`) because "high" has opposite
+  meanings for priority (bad) and compatibility (good). Label and tone live in `badge-presentation.ts`; the label is always visible text.
+- The donut is plain SVG: one stroked circle per status with a dash pattern (`donut-geometry.ts`, unit-tested). The legend beside it is the text
+  alternative; the SVG has `role="img"` with a label. Chart colours are separate tokens (`--color-chart-*`, 3:1 against the surface, tested).
+- Loading uses PrimeNG's `p-skeleton` inside a status region with a screen-reader label, errors use `p-button` for "Try again"; everything else is
+  small own components (`KpiCard`, `DataCard`, `EmptyState`, `ErrorState`, `LoadingSkeleton`, `DonutChart`).
+- The page calls `DataService.load()` in its constructor; the service keeps the data, so returning to the page does not reload.
+- Dropped from the mockup, as in `DESIGN_REFERENCE.md`: greeting, date picker, "Add asset", maintenance panel, trend text, "N days ago". The alert
+  list shows "Last verified <ISO date>" and a text note when verification is older than 90 days.
+**Consequences:** `PageHeader` is not extracted yet (the dashboard header is inline); it will be built when a second page needs it. Percentages are
+rounded to one decimal for display, so they may not add up to exactly 100.0%. Any test that mounts the dashboard route needs `HttpClient` providers.
+
 ## ADR-007 - Lite scope (2026-12-08)
 **Context:** The person has only a few days, working in parallel with other tasks. A finished small project is worth more than a large unfinished one.
 **Decision:** Dashboard, Components list, Component detail (with a validated note form), CI and a live demo. No Assets/Maintenance pages, no Docker (optional last step), no GitLab/Capacitor.
