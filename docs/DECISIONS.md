@@ -81,7 +81,7 @@ A contrast test (`src/styles/tokens.spec.ts`) reads `_tokens.scss` so that token
   `computed()` and the template displays values. Text helpers (`countLabel`) are pure functions as well.
 - `StatusBadge` takes a discriminated union (`{ kind: 'lifecycle' | 'asset' | 'priority' | 'compatibility', value }`) because "high" has opposite
   meanings for priority (bad) and compatibility (good). Label and tone live in `badge-presentation.ts`; the label is always visible text.
-- The donut is plain SVG: one stroked circle per status with a dash pattern (`donut-geometry.ts`, unit-tested). The legend beside it is the text
+- The donut is plain SVG: one stroked arc path per status (`donut-geometry.ts`, unit-tested). A first version used dash patterns on circles and showed a seam artefact at 12 o'clock in Chrome (see the session log), so the arcs are explicit paths. The legend beside it is the text
   alternative; the SVG has `role="img"` with a label. Chart colours are separate tokens (`--color-chart-*`, 3:1 against the surface, tested).
 - Loading uses PrimeNG's `p-skeleton` inside a status region with a screen-reader label, errors use `p-button` for "Try again"; everything else is
   small own components (`KpiCard`, `DataCard`, `EmptyState`, `ErrorState`, `LoadingSkeleton`, `DonutChart`).

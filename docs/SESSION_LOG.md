@@ -294,3 +294,20 @@ ADR-010 (single summary function, badge union, SVG donut with legend as text alt
 ### Next small task
 
 Phase 2, second pass: GitHub Pages deployment (`deploy.yml`, `404.html` fallback, base href), first README, then the person's one-time repository setting.
+
+## 2026-12-10 - Fix: donut seam at 12 o'clock
+
+**Branch:** `fix/donut-seam`, started from `main` after PR #4 (dashboard) had been merged by the person.
+
+The person sent a Chrome screenshot of the dashboard in which a bit of the red (Critical) arc reached into the start of the green arc at 12 o'clock.
+I could not reproduce it in the built-in browser (also not at 125% zoom), so the cause is **not confirmed**. The likely cause is the way the donut was
+drawn: stroked circles with `stroke-dasharray`/`stroke-dashoffset`, where the last dash ends exactly at the closing point of a closed circle. Chrome's own
+path length for the circle was 301.106 against the 301.593 assumed (2 pi r), so the dash maths did not match the renderer exactly either.
+
+- Change: each segment is now an explicit SVG arc path (`M start A r r 0 large 1 end`); a single status is drawn as two half circles.
+  `donutSegments` returns `fraction`, angles and `path` instead of dash values; the spec checks exact start and end points and the large-arc flag.
+- Result: `npm run lint` all pass, `npm test` 19 files / 152 tests pass, `npm run build` succeeds (initial 449.01 kB raw). Rendering in the built-in
+  browser is clean (three paths, one track circle).
+- Not verified: the person's Chrome. The fix removes the suspected mechanism but was not shown to remove the artefact there; the person should look at
+  the dashboard in that Chrome after merging. If the seam is still there, the next step is a screenshot at the same zoom and display scaling.
+- Lesson: a pass in unit tests and in one browser does not cover renderer differences; SVG dash tricks on closed shapes are fragile.
