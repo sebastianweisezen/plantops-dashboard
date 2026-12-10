@@ -54,6 +54,26 @@ menu can be closed), the menu closes when the viewport becomes wide (`matchMedia
 Focus is not trapped inside the menu itself; the document's browser chrome stays reachable. If a stricter modal behaviour is needed later, switch to `p-drawer`.
 A contrast test (`src/styles/tokens.spec.ts`) reads `_tokens.scss` so that token changes cannot silently drop below WCAG AA.
 
+## ADR-009 - Domain rules, demo data and data service (2026-12-10)
+**Context:** Phase 1b part 2 adds the models, the business rules and the data loading that every page builds on.
+**Decision:**
+- Models are in `core/models/plantops.models.ts` exactly as in the product brief. The interface `Component` keeps the brief's name; files that also
+  use Angular's `Component` decorator import it under an alias.
+- Rules are pure functions in `core/domain/` (`lifecycle-rules.ts`, `asset-rules.ts`, `dates.ts`). Dates stay `YYYY-MM-DD` strings and are parsed to UTC
+  midnight at the edge, so day counts do not depend on time zone or daylight saving. Malformed dates throw.
+- `APP_TODAY` is an `InjectionToken<string>` with a root-level default of `2026-12-08`; tests provide other values.
+- Demo data is three hand-written files in `public/mock-api/` (`components.json`, `assets.json`, `replacement-candidates.json`): 24 components,
+  10 assets, 3 facilities, 6 replacement candidates. It includes one component exactly 90 days past verification (not stale), five stale ones, and an
+  alert component installed in no asset.
+- `DataService` loads the three files with `forkJoin`, exposes read-only signals plus `status` (`idle | loading | loaded | error`), `loading`, `loaded`
+  and `error`, and offers `load()` (once, or again after an error) and `retry()`. URLs are relative (`mock-api/...`) so a sub-path base href works.
+- `lifecycleAlerts` sorts End of Life, NRND, Discontinued; percentages in `assetHealthBreakdown` are exact and rounded only for display.
+**Consequences:**
+- Pages must call `load()` (it is idempotent). The `notes` signal named in ADR-003 is added in Phase 4, when the form exists.
+- The service only checks that each response is an array, not each record. That is acceptable for trusted static files; a real API would need a
+  record-level schema check.
+- `mock-data.spec.ts` pins the expected demo numbers and fails when the JSON is edited. This is intended: it documents the values the dashboard shows.
+
 ## ADR-007 - Lite scope (2026-12-08)
 **Context:** The person has only a few days, working in parallel with other tasks. A finished small project is worth more than a large unfinished one.
 **Decision:** Dashboard, Components list, Component detail (with a validated note form), CI and a live demo. No Assets/Maintenance pages, no Docker (optional last step), no GitLab/Capacitor.
