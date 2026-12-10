@@ -1,19 +1,9 @@
 <div class="donut">
   <svg class="donut__chart" viewBox="0 0 120 120" role="img" [attr.aria-label]="chartLabel()">
     <circle class="donut__track" cx="60" cy="60" [attr.r]="radius" />
-    <g transform="rotate(-90 60 60)">
-      @for (segment of segments(); track segment.status) {
-        <circle
-          class="donut__segment"
-          [attr.data-status]="segment.status"
-          cx="60"
-          cy="60"
-          [attr.r]="radius"
-          [attr.stroke-dasharray]="segment.dashArray"
-          [attr.stroke-dashoffset]="segment.dashOffset"
-        />
-      }
-    </g>
+    @for (segment of segments(); track segment.status) {
+      <path class="donut__segment" [attr.data-status]="segment.status" [attr.d]="segment.path" />
+    }
     <text class="donut__total" x="60" y="62" text-anchor="middle">{{ total() }}</text>
     <text class="donut__caption" x="60" y="76" text-anchor="middle">Total assets</text>
   </svg>
