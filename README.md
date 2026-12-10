@@ -1,59 +1,74 @@
-# PlantopsDashboard
+# PlantOps
 
-This project was generated using [Angular CLI](https://github.com/angular/angular-cli) version 21.2.32.
+A small Angular dashboard for tracking lifecycle risk of plant components (obsolescence) and the assets they affect.
+It is a portfolio project for a **fictional** manufacturing company. All data is invented, and the project is not affiliated with any company.
 
-## Development server
+**Live demo:** <https://sebastianweisezen.github.io/plantops-dashboard/>
+(works once the first deployment has run; see [Deployment](#deployment))
 
-To start a local development server, run:
+> Work in progress. This README lists only what exists today. See [Status](#status).
 
-```bash
-ng serve
-```
+## Status
 
-Once the server is running, open your browser and navigate to `http://localhost:4200/`. The application will automatically reload whenever you modify any of the source files.
+| Area | State |
+|---|---|
+| App shell: sidebar, topbar, responsive menu (390 px and up), lazy routes, document titles, not-found page | Done |
+| Dashboard: four KPI cards, asset-health donut (SVG), lifecycle alerts linking to component pages, loading, error and empty states | Done |
+| Domain rules (lifecycle alerts, stale verification after 90 days, affected assets, asset health) and demo data loaded over HTTP | Done |
+| Components list (search, filters, sorting, pagination) | Not started (placeholder page) |
+| Component detail and notes form | Not started (placeholder page) |
+| Screenshots, final README, licence | Not started |
 
-## Code scaffolding
+## Tech stack
 
-Angular CLI includes powerful code scaffolding tools. To generate a new component, run:
+Angular 21 (standalone components, signals, zoneless), TypeScript (strict), SCSS, PrimeNG 21 with `@primeuix/themes`, Vitest, ESLint and Prettier,
+GitHub Actions. No chart library: the donut is a small SVG component.
 
-```bash
-ng generate component component-name
-```
+## Getting started
 
-For a complete list of available schematics (such as `components`, `directives`, or `pipes`), run:
-
-```bash
-ng generate --help
-```
-
-## Building
-
-To build the project run:
+Requires Node 24.
 
 ```bash
-ng build
+npm ci
+npm start
 ```
 
-This will compile your project and store the build artifacts in the `dist/` directory. By default, the production build optimizes your application for performance and speed.
+Then open <http://localhost:4200/>.
 
-## Running unit tests
+## Scripts
 
-To execute unit tests with the [Vitest](https://vitest.dev/) test runner, use the following command:
+| Command | What it does |
+|---|---|
+| `npm start` | Development server with live reload |
+| `npm run build` | Production build into `dist/plantops-dashboard/browser` |
+| `npm run build:pages` | Production build for GitHub Pages: base href `/plantops-dashboard/` and a `404.html` copy of `index.html` for deep links |
+| `npm test` | Unit tests, single run |
+| `npm run lint` | ESLint |
+| `npm run format:check` | Prettier check (`npm run format` fixes) |
 
-```bash
-ng test
-```
+## Architecture in short
 
-## Running end-to-end tests
+- `src/app/core/domain/`: business rules as pure, unit-tested functions. Nothing date-dependent uses the real clock: "today" is the injection
+  token `APP_TODAY`, fixed to `2026-12-08` for the demo, so numbers and tests are deterministic.
+- `src/app/core/data/`: `DataService` loads the demo JSON from `public/mock-api/` with `HttpClient` and exposes read-only signals plus loading,
+  error and retry state. The URLs are relative so the app also works under a sub-path.
+- `src/app/shared/`: small reusable UI blocks (KPI card, status badge, data card, donut chart, empty, error and loading states).
+- `src/app/pages/` and `src/app/layout/`: lazy-loaded pages and the app shell.
+- `docs/`: product brief, implementation plan, design reference, decisions (ADRs) and the session log.
 
-For end-to-end (e2e) testing, run:
+## Deployment
 
-```bash
-ng e2e
-```
+The app is published to GitHub Pages by `.github/workflows/deploy.yml`. It runs after the `CI` workflow (lint, format check, tests, production
+build) has succeeded for a push to `main`, builds with `npm run build:pages` and deploys the result. It can also be started by hand from the Actions tab.
 
-Angular CLI does not come with an end-to-end testing framework by default. You can choose one that suits your needs.
+One-time repository setting: **Settings, Pages, Build and deployment, Source: GitHub Actions**. Until this is switched on, the deploy workflow
+fails at its Pages step; start it again from the Actions tab afterwards.
 
-## Additional Resources
+GitHub Pages serves static files only, so a reload on a deep link such as `/plantops-dashboard/components/CMP-001` is answered with `404.html`,
+a copy of `index.html`, and the Angular router then shows the right page. The browser receives HTTP status 404 for that first response, which
+is harmless for users.
 
-For more information on using the Angular CLI, including detailed command references, visit the [Angular CLI Overview and Command Reference](https://angular.dev/tools/cli) page.
+## Notes
+
+- Fictional data only. Part numbers and manufacturers are invented.
+- Lifecycle status is stored data; it is never derived from dates. Only the last verification date is stored.

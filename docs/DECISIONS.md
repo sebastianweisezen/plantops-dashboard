@@ -91,6 +91,20 @@ A contrast test (`src/styles/tokens.spec.ts`) reads `_tokens.scss` so that token
 **Consequences:** `PageHeader` is not extracted yet (the dashboard header is inline); it will be built when a second page needs it. Percentages are
 rounded to one decimal for display, so they may not add up to exactly 100.0%. Any test that mounts the dashboard route needs `HttpClient` providers.
 
+## ADR-011 - GitHub Pages deployment (2026-12-10)
+**Context:** Milestone M1 needs a public live demo. GitHub Pages serves static files under `/<repository>/` and has no server-side routing.
+**Decision:**
+- `deploy.yml` is triggered by `workflow_run` of the `CI` workflow, only when it succeeded for a **push** to `main` (so lint, format check, tests and the
+  production build have passed and a pull request can never deploy), and by `workflow_dispatch` for manual runs (needed once after the repository
+  setting is switched on). It deploys exactly the commit CI checked (`head_sha`). Actions used: `checkout@v7`, `setup-node@v7`, `configure-pages@v6`,
+  `upload-pages-artifact@v5`, `deploy-pages@v5` (latest majors on 2026-12-10, inputs checked in their `action.yml`).
+- The Pages build is `npm run build:pages` = `ng build --base-href /plantops-dashboard/`; npm's automatic `postbuild:pages` hook runs
+  `scripts/spa-fallback.mjs`, which copies `index.html` to `404.html` so deep links and reloads work. The script is Node, not `cp`, so it also runs on Windows.
+- The data URLs are relative (ADR-009), so nothing else depends on the base path.
+**Consequences:** The browser gets HTTP 404 for the first response of a deep link (the page works). The deployment is only verified locally
+with a server that imitates Pages (sub-path, `404.html` fallback) until the first real run. A manual run skips the CI gate by design. CI does not
+build with the Pages base href; a failure of that build would only show up in the deploy workflow.
+
 ## ADR-007 - Lite scope (2026-12-08)
 **Context:** The person has only a few days, working in parallel with other tasks. A finished small project is worth more than a large unfinished one.
 **Decision:** Dashboard, Components list, Component detail (with a validated note form), CI and a live demo. No Assets/Maintenance pages, no Docker (optional last step), no GitLab/Capacitor.
