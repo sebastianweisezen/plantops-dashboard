@@ -48,6 +48,17 @@ npm start
 
 Then open <http://localhost:4200/>.
 
+### Docker (optional)
+
+```bash
+docker compose up --build
+```
+
+Then open <http://localhost:8080/>. The multi-stage `Dockerfile` builds the app with Node 24 and serves the static files with Nginx
+(`nginx.conf` falls back to `index.html` for deep links such as `/components/CMP-001`). The image runs as a non-root user and listens on port 8080.
+The setup is checked by the `Docker` GitHub Actions workflow (image build, start with Compose, smoke test of the start page, a deep link and the demo
+data). It has not been run on the author's machine, because Docker was not available there.
+
 ## Scripts
 
 | Command | What it does |
@@ -129,7 +140,6 @@ Everything below was cut on purpose to keep the scope small:
 - Real integrations, CSV import, reports, settings, notifications
 - Verification history (only the last verification date is stored today)
 - Internationalisation
-- Docker image served by Nginx
 - GitLab CI as an alternative pipeline
 - A native shell with Capacitor
 - Editing components and managing replacement candidates in the UI

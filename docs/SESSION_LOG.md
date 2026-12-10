@@ -487,3 +487,28 @@ Phase 5 part 2: final README, licence, secret scan (`feature/readme`).
 
 ### Next small task
 Optional: Docker (`feature/docker`). Docker is not installed on this machine, so the image build would be checked in CI only.
+
+## 2026-12-10 - Optional: Docker setup
+
+**Branch:** `feature/docker`, from `main` after PR #10 (README).
+
+### Implemented
+- `Dockerfile` (multi-stage: Node 24 build, unprivileged Nginx 1.31 serving `dist/plantops-dashboard/browser`; health check), `nginx.conf`, `.dockerignore`, `docker-compose.yml` (port 8080).
+- `.github/workflows/docker.yml`: builds and starts the container with Compose and smoke-tests `/`, `/components/CMP-001` (must be 200 and contain the app), `/mock-api/components.json` and a missing `.js` file (must be 404). Separate from `ci.yml` so it cannot block the Pages deployment.
+- README: a short Docker section; Docker removed from "Possible next steps". ADR-014.
+- Output directory taken from the actual build (`dist/plantops-dashboard/browser` exists after `npm run build`); image tags confirmed on Docker Hub (`node:24-alpine`, `nginxinc/nginx-unprivileged:1.31-alpine`).
+
+### Commands and results
+| Command | Result |
+|---|---|
+| `npm run format:check` | Pass (includes the new YAML and README) |
+| `npm run lint`, `npm test`, `npm run build` | See the final run below |
+| `docker build` / `docker compose up` | **Not run:** Docker is not installed on this machine |
+
+### Known limitations
+- The Dockerfile, the Nginx configuration and the workflow are **unverified until the `Docker` workflow has run on GitHub**. The first run may fail and need a fix.
+- The Nginx configuration was not syntax-checked locally.
+- The workflow only runs when image-relevant files change.
+
+### Next small task
+Look at the result of the `Docker` check on the pull request before merging; fix if red.

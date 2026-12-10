@@ -123,6 +123,16 @@ the first submit, are linked with `aria-describedby` and `aria-invalid`, and an 
 `affectedAssets`, never stored.
 **Consequences:** No persistence by design. A new note gets its id from a counter and its date from `APP_TODAY`, so tests are deterministic.
 
+## ADR-014 - Optional Docker setup (2026-12-10)
+**Context:** The plan lists Docker as an optional last step. Docker is not installed on the development machine, so the image cannot be built locally.
+**Decision:** Multi-stage `Dockerfile` (`node:24-alpine` builds, `nginxinc/nginx-unprivileged:1.31-alpine` serves; both tags were looked up on Docker Hub),
+`nginx.conf` with an `index.html` fallback, long caching only for hashed build files and no-cache for `index.html` and the demo data, `.dockerignore`
+and `docker-compose.yml` (port 8080). Verification is a separate workflow, `docker.yml` (Compose build, start, smoke test of `/`, a deep link, the demo
+JSON and a missing `.js` file that must be 404). It is separate from `ci.yml` so that a Docker problem cannot block the GitHub Pages deployment, which waits for CI only.
+The Docker build uses the plain `npm run build` (base href `/`), not the Pages build.
+**Consequences:** Until the `Docker` workflow has run green, the setup is unverified. The workflow only runs when files that affect the image change.
+Image tags are pinned to minor versions, so base-image updates need a manual bump.
+
 ## ADR-007 - Lite scope (2026-12-08)
 **Context:** The person has only a few days, working in parallel with other tasks. A finished small project is worth more than a large unfinished one.
 **Decision:** Dashboard, Components list, Component detail (with a validated note form), CI and a live demo. No Assets/Maintenance pages, no Docker (optional last step), no GitLab/Capacitor.
