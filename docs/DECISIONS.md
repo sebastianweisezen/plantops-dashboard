@@ -105,6 +105,15 @@ rounded to one decimal for display, so they may not add up to exactly 100.0%. An
 with a server that imitates Pages (sub-path, `404.html` fallback) until the first real run. A manual run skips the CI gate by design. CI does not
 build with the Pages base href; a failure of that build would only show up in the deploy workflow.
 
+## ADR-012 - Component list state lives in the URL (2026-12-10)
+**Context:** The list has search, three filters, sorting and pagination; filtered views should be shareable and survive a reload.
+**Decision:** Search, status, manufacturer, facility and page are query parameters (`q`, `status`, `manufacturer`, `facility`, `page`). The router binds them
+to signal inputs (`withComponentInputBinding`); the page keeps no copy of its own. Changing a filter navigates, and the new URL flows back in.
+`parseComponentQuery` (pure, tested) falls back to defaults for invalid values; `clampPage` keeps a stale page inside the data. Typing in the search box
+replaces the history entry instead of adding one per keystroke. Sorting stays inside `p-table` (not in the URL) to keep scope small.
+Facility filter: components have no facility of their own, so it matches components installed in at least one asset of that facility.
+**Consequences:** Back/forward and shared links work. A sort choice is lost on reload. The table row is clickable for mouse users; the name link is the keyboard path.
+
 ## ADR-007 - Lite scope (2026-12-08)
 **Context:** The person has only a few days, working in parallel with other tasks. A finished small project is worth more than a large unfinished one.
 **Decision:** Dashboard, Components list, Component detail (with a validated note form), CI and a live demo. No Assets/Maintenance pages, no Docker (optional last step), no GitLab/Capacitor.
