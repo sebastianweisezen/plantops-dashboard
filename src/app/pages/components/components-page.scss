@@ -1,0 +1,88 @@
+.kpis {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr));
+  gap: 1rem;
+  margin-bottom: 1rem;
+}
+
+.panel {
+  padding: 1.25rem;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-card);
+}
+
+.filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 0.75rem 1rem;
+  margin-bottom: 1rem;
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  min-width: 11rem;
+
+  label {
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: var(--color-text-muted);
+  }
+}
+
+.field--search {
+  flex: 1 1 16rem;
+}
+
+.filters__clear {
+  align-self: flex-end;
+}
+
+// Lets the table scroll sideways on narrow screens; focusable so keyboard users can scroll it too.
+.table-scroll {
+  overflow-x: auto;
+}
+
+.row {
+  cursor: pointer;
+
+  &[data-status='end-of-life'] > td {
+    background: color-mix(in srgb, var(--color-danger-bg) 45%, var(--color-surface));
+  }
+
+  &[data-status='nrnd'] > td {
+    background: color-mix(in srgb, var(--color-warning-bg) 45%, var(--color-surface));
+  }
+
+  &:hover > td {
+    background: color-mix(in srgb, var(--color-primary) 8%, var(--color-surface));
+  }
+}
+
+.row__name {
+  font-weight: 600;
+  color: var(--color-text);
+  text-decoration: none;
+
+  &:hover {
+    text-decoration: underline;
+  }
+}
+
+.row__description {
+  font-size: 0.8125rem;
+  color: var(--color-text-muted);
+}
+
+.row__stale {
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--color-warning-text);
+}
+
+.num {
+  text-align: right;
+}

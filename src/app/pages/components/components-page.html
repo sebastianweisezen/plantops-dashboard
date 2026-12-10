@@ -1,0 +1,195 @@
+<app-page-header
+  title="Components"
+  subtitle="Track lifecycle status, manufacturers and the assets each component is installed in."
+/>
+
+@switch (data.status()) {
+  @case ('error') {
+    <app-error-state [message]="data.error() ?? ''" (retry)="data.retry()" />
+  }
+  @case ('loaded') {
+    @if (allRows().length === 0) {
+      <app-empty-state title="No components" message="The demo data contains no components." />
+    } @else {
+      @let k = kpis();
+
+      <section aria-labelledby="list-kpi-heading">
+        <h2 id="list-kpi-heading" class="visually-hidden">Key figures</h2>
+        <div class="kpis">
+          <app-kpi-card label="Total components" [value]="k.total" icon="pi-microchip">
+            In the component catalogue
+          </app-kpi-card>
+          <app-kpi-card
+            label="Lifecycle alerts"
+            [value]="k.alerts"
+            icon="pi-flag"
+            [tone]="k.alerts > 0 ? 'danger' : 'default'"
+          >
+            NRND, End of Life or Discontinued
+          </app-kpi-card>
+          <app-kpi-card label="Not verified in 90+ days" [value]="k.stale" icon="pi-clock">
+            Verification recommended
+          </app-kpi-card>
+        </div>
+      </section>
+
+      <section class="panel" aria-labelledby="list-heading">
+        <h2 id="list-heading" class="visually-hidden">Component list</h2>
+
+        <form
+          class="filters"
+          role="search"
+          aria-label="Filter components"
+          (submit)="$event.preventDefault()"
+        >
+          <div class="field field--search">
+            <label for="component-search">Search</label>
+            <input
+              #search
+              pInputText
+              id="component-search"
+              type="search"
+              autocomplete="off"
+              placeholder="Name, part number or manufacturer"
+              [value]="query().search"
+              (input)="setSearch(search.value)"
+            />
+          </div>
+          <div class="field">
+            <label for="lifecycle-filter">Lifecycle</label>
+            <p-select
+              inputId="lifecycle-filter"
+              [options]="lifecycleOptions"
+              optionLabel="label"
+              optionValue="value"
+              placeholder="All statuses"
+              [showClear]="true"
+              [ngModel]="query().lifecycle"
+              [ngModelOptions]="{ standalone: true }"
+              (onChange)="setLifecycle($event.value)"
+              (onClear)="setLifecycle(null)"
+            />
+          </div>
+          <div class="field">
+            <label for="manufacturer-filter">Manufacturer</label>
+            <p-select
+              inputId="manufacturer-filter"
+              [options]="manufacturers()"
+              placeholder="All manufacturers"
+              [showClear]="true"
+              [ngModel]="query().manufacturer"
+              [ngModelOptions]="{ standalone: true }"
+              (onChange)="setManufacturer($event.value)"
+              (onClear)="setManufacturer(null)"
+            />
+          </div>
+          <div class="field">
+            <label for="facility-filter">Facility</label>
+            <p-select
+              inputId="facility-filter"
+              [options]="facilities()"
+              placeholder="All facilities"
+              [showClear]="true"
+              [ngModel]="query().facility"
+              [ngModelOptions]="{ standalone: true }"
+              (onChange)="setFacility($event.value)"
+              (onClear)="setFacility(null)"
+            />
+          </div>
+          @if (filtersActive()) {
+            <p-button
+              class="filters__clear"
+              label="Clear filters"
+              icon="pi pi-filter-slash"
+              severity="secondary"
+              [text]="true"
+              (onClick)="clearFilters()"
+            />
+          }
+        </form>
+
+        <!-- Announces the result count to screen readers whenever the filters change. -->
+        <p class="visually-hidden" role="status">{{ resultText() }}</p>
+
+        <div class="table-scroll" role="region" aria-label="Components table" tabindex="0">
+          <p-table
+            [value]="rows()"
+            [paginator]="true"
+            [rows]="pageSize"
+            [first]="firstRow()"
+            (onPage)="onPage($event)"
+            sortField="component.lastVerifiedAt"
+            [sortOrder]="-1"
+            [showCurrentPageReport]="true"
+            currentPageReportTemplate="Showing {first} to {last} of {totalRecords} components"
+            [tableStyle]="{ 'min-width': '52rem' }"
+          >
+            <ng-template #header>
+              <tr>
+                <th pSortableColumn="component.name">
+                  Component <p-sortIcon field="component.name" />
+                </th>
+                <th pSortableColumn="component.manufacturer">
+                  Manufacturer <p-sortIcon field="component.manufacturer" />
+                </th>
+                <th pSortableColumn="component.partNumber">
+                  Part number <p-sortIcon field="component.partNumber" />
+                </th>
+                <th pSortableColumn="lifecycleRank">
+                  Lifecycle <p-sortIcon field="lifecycleRank" />
+                </th>
+                <th pSortableColumn="assetCount" class="num">
+                  Assets <p-sortIcon field="assetCount" />
+                </th>
+                <th pSortableColumn="component.lastVerifiedAt">
+                  Last verified <p-sortIcon field="component.lastVerifiedAt" />
+                </th>
+              </tr>
+            </ng-template>
+            <ng-template #body let-row>
+              <tr
+                class="row"
+                [attr.data-status]="row.component.lifecycleStatus"
+                (click)="openRow(row, $event)"
+              >
+                <td>
+                  <a class="row__name" [routerLink]="['/components', row.component.id]">{{
+                    row.component.name
+                  }}</a>
+                  <div class="row__description">{{ row.component.description }}</div>
+                </td>
+                <td>{{ row.component.manufacturer }}</td>
+                <td>{{ row.component.partNumber }}</td>
+                <td>
+                  <app-status-badge
+                    [badge]="{ kind: 'lifecycle', value: row.component.lifecycleStatus }"
+                  />
+                </td>
+                <td class="num">{{ row.assetCount }}</td>
+                <td>
+                  {{ row.component.lastVerifiedAt }}
+                  @if (row.stale) {
+                    <div class="row__stale">Not verified in 90+ days</div>
+                  }
+                </td>
+              </tr>
+            </ng-template>
+            <ng-template #emptymessage>
+              <tr>
+                <td colspan="6">
+                  <app-empty-state
+                    title="No components match your filters"
+                    message="Try a different search or clear the filters."
+                  />
+                </td>
+              </tr>
+            </ng-template>
+          </p-table>
+        </div>
+      </section>
+    }
+  }
+  @default {
+    <app-loading-skeleton label="Loading components" />
+  }
+}

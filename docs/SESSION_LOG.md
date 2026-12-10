@@ -365,3 +365,29 @@ ADR-011.
 ### Next small task
 
 Phase 3: components list (`p-table`, search, filters, sorting, pagination, URL query parameters, header KPIs).
+
+## 2026-12-10 - Phase 3: components list
+
+**Branch:** `feature/components-list`, from `main` after PR #6 (Pages deployment).
+
+### Implemented
+- `core/domain/component-list.ts` (pure, tested): row derivation (asset count, facilities, staleness, urgency rank), search/filter, filter options, URL query parsing and writing, page clamping.
+- `pages/components/components-page.*`: header KPIs, search, Lifecycle/Manufacturer/Facility selects, `p-table` with sortable columns and paginator (10 per page), status shown as text badge plus row tint, stale flag in words, clear-filters button, empty/loading/error states, live result count for screen readers.
+- Shared `PageHeader` component, now also used by the dashboard.
+- ADR-012 (URL as state).
+
+### Commands and results
+| Command | Result |
+|---|---|
+| `npm run lint` | Pass |
+| `npm test` | 21 files, 207 tests pass |
+| `npm run build` | Succeeds; initial 481.31 kB raw (112.04 kB transferred); lazy `components-page` chunk 515.61 kB raw (91.39 kB) |
+| Browser (dev server) | `?status=nrnd` shows 3 rows, typing writes `q` to the URL and filters, narrow width scrolls the table sideways |
+
+### Known limitations
+- Sorting is not in the URL. Not checked in the browser: keyboard walk-through of the selects and paginator, screen-reader output.
+- Lazy chunk is large because of `p-table` and `p-select` (not optimised).
+- Row click is mouse-only convenience; the name link is the accessible path.
+
+### Next small task
+Phase 4: component detail page and notes form.

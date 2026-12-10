@@ -12,6 +12,7 @@ import { EmptyState } from '../../shared/empty-state/empty-state';
 import { ErrorState } from '../../shared/error-state/error-state';
 import { KpiCard } from '../../shared/kpi-card/kpi-card';
 import { LoadingSkeleton } from '../../shared/loading-skeleton/loading-skeleton';
+import { PageHeader } from '../../shared/page-header/page-header';
 import { badgePresentation } from '../../shared/status-badge/badge-presentation';
 import { StatusBadge } from '../../shared/status-badge/status-badge';
 
@@ -29,6 +30,7 @@ import { StatusBadge } from '../../shared/status-badge/status-badge';
     ErrorState,
     KpiCard,
     LoadingSkeleton,
+    PageHeader,
     StatusBadge,
   ],
   templateUrl: './dashboard-page.html',
