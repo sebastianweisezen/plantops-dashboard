@@ -1,0 +1,50 @@
+name: Deploy to GitHub Pages
+
+# Runs only after the CI workflow has finished successfully for a push to main (so lint, format check, tests and the
+# production build have passed), or when started by hand from the Actions tab (for example for the first deployment,
+# after the repository setting Settings > Pages > Source = "GitHub Actions" has been switched on).
+on:
+  workflow_run:
+    workflows: [CI]
+    types: [completed]
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+# One deployment at a time; a running deployment is not cancelled by a newer one.
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    # The event check keeps pull requests (also from forks) from ever deploying.
+    if: >-
+      github.event_name == 'workflow_dispatch' ||
+      (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'push')
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          # Deploy exactly the commit that CI checked (a manual run uses the selected branch).
+          ref: ${{ github.event.workflow_run.head_sha || github.sha }}
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      # Production build with the repository sub-path as base href, plus the 404.html copy for deep links (see package.json).
+      - run: npm run build:pages
+      - uses: actions/configure-pages@v6
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: dist/plantops-dashboard/browser
+      - id: deployment
+        uses: actions/deploy-pages@v5

@@ -5,6 +5,8 @@
     "ng": "ng",
     "start": "ng serve",
     "build": "ng build",
+    "build:pages": "ng build --base-href /plantops-dashboard/",
+    "postbuild:pages": "node scripts/spa-fallback.mjs dist/plantops-dashboard/browser",
     "watch": "ng build --watch --configuration development",
     "test": "ng test --no-watch",
     "lint": "ng lint",
