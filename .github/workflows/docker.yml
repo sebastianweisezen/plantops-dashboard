@@ -1,0 +1,79 @@
+name: Docker
+
+# Builds the image and runs a smoke test. Separate from "CI" on purpose: the GitHub Pages deployment waits for CI only,
+# so a problem with the optional Docker setup can never block the live demo.
+on:
+  push:
+    branches: [main]
+    paths:
+      - Dockerfile
+      - nginx.conf
+      - .dockerignore
+      - docker-compose.yml
+      - package.json
+      - package-lock.json
+      - angular.json
+      - tsconfig*.json
+      - src/**
+      - public/**
+      - .github/workflows/docker.yml
+  pull_request:
+    paths:
+      - Dockerfile
+      - nginx.conf
+      - .dockerignore
+      - docker-compose.yml
+      - package.json
+      - package-lock.json
+      - angular.json
+      - tsconfig*.json
+      - src/**
+      - public/**
+      - .github/workflows/docker.yml
+
+permissions:
+  contents: read
+
+jobs:
+  image:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Build and start the container with Docker Compose
+        run: docker compose up --build --detach
+
+      - name: Wait until the app answers
+        run: |
+          for i in $(seq 1 30); do
+            if curl -fsS -o /dev/null http://localhost:8080/; then exit 0; fi
+            sleep 1
+          done
+          docker compose logs
+          echo "The container did not answer within 30 seconds" >&2
+          exit 1
+
+      - name: Smoke test
+        run: |
+          set -eu
+          status() { curl -s -o /dev/null -w '%{http_code}' "http://localhost:8080$1"; }
+          expect() { [ "$(status "$1")" = "$2" ] || { echo "$1: expected HTTP $2, got $(status "$1")" >&2; exit 1; }; }
+
+          expect / 200
+          # A deep link (a reload on a detail page) must return the app, not an error.
+          expect /components/CMP-001 200
+          curl -fsS http://localhost:8080/components/CMP-001 | grep -q '<app-root'
+          # Demo data is served as JSON.
+          expect /mock-api/components.json 200
+          curl -fsS http://localhost:8080/mock-api/components.json | grep -q '"CMP-001"'
+          # A missing build file is a real 404, not index.html.
+          expect /does-not-exist.js 404
+          echo "Smoke test passed"
+
+      - name: Show container logs on failure
+        if: failure()
+        run: docker compose logs
+
+      - name: Stop the container
+        if: always()
+        run: docker compose down
