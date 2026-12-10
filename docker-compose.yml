@@ -1,0 +1,8 @@
+# Build and run the app in a container: `docker compose up --build`, then open http://localhost:8080/
+services:
+  plantops:
+    build: .
+    image: plantops-dashboard:local
+    ports:
+      - '8080:8080'
+    restart: unless-stopped

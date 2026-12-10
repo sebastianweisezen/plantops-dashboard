@@ -1,0 +1,13 @@
+# Keep the build context small and the build reproducible: dependencies are installed inside the image.
+node_modules
+dist
+.angular
+.git
+.github
+.vscode
+.claude
+docs
+*.log
+Dockerfile
+docker-compose.yml
+.dockerignore
